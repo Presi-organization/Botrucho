@@ -24,6 +24,7 @@ const client: Botrucho = new Botrucho({
     Intents.GuildMessages,
     Intents.GuildVoiceStates,
     Intents.GuildMessageReactions,
+    Intents.DirectMessages,
   ],
   partials: [Partials.Message, Partials.Channel, Partials.Reaction],
 } as ClientOptions);

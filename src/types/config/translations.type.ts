@@ -35,6 +35,7 @@ export interface TranslationsType {
   AI: TranslationElement<AiKeys>;
   _EVENTS: string;
   DELETE: TranslationElement<DeleteKeys>;
+  TRAIN_REMINDER: TranslationElement<TrainReminderKeys>;
   PLAYER: TranslationElement<PlayerKeys>;
 }
 
@@ -146,6 +147,7 @@ export type TftEloKeys =
   | 'FRESH_BLOOD'
   | 'INACTIVE';
 export type DeleteKeys = 'LEAVE' | 'UNAUTHORIZED';
+export type TrainReminderKeys = 'TITLE' | 'MESSAGE' | 'FOOTER';
 export type PlayerKeys = 'NOW_PLAYING' | 'SONG' | 'REQUESTED_BY' | 'TRACKS_LEFT';
 export type FootballKeys =
   | 'LOCALE'

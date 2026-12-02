@@ -2,10 +2,19 @@ import { Message } from 'discord.js';
 
 import { handleAiMention } from '@/events/discord/messageHandlers/ai-mention.handler';
 import { Botrucho } from '@/mongodb';
-import { logger } from '@/utils';
+import { deleteMessagesFromChannel, logger } from '@/utils';
 
 export async function execute(client: Botrucho, message: Message) {
   if (message.author.bot) return;
+
+  if (!message.inGuild()) {
+    try {
+      await deleteMessagesFromChannel(client, message.channelId);
+    } catch (error) {
+      logger.error('Error cleaning up DM: ', error);
+    }
+    return;
+  }
 
   try {
     if (message.channel.isThread()) {

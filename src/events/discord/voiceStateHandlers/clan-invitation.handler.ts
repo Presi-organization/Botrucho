@@ -1,7 +1,3 @@
-import { join } from 'path';
-
-import { Player, QueueRepeatMode, useMainPlayer } from 'discord-player';
-import { AudioResource, createAudioResource } from 'discord-voip';
 import {
   bold,
   EmbedBuilder,
@@ -9,18 +5,14 @@ import {
   hyperlink,
   italic,
   Message,
-  TextChannel,
   underline,
-  VoiceBasedChannel,
   VoiceState,
 } from 'discord.js';
 
-import { Botrucho, IGuildData } from '@/mongodb';
-import { audioEffectOptions } from '@/runtime/audio-effects';
-import { PlayerKeys, TranslationElement, TranslationsType } from '@/types';
+import { playVoiceClip } from '@/events/discord/voiceStateHandlers/voice-clip';
+import { Botrucho } from '@/mongodb';
 import { deleteMessagesFromChannel, Info, logger } from '@/utils';
-import en from '@languages/en.json';
-import es from '@languages/es.json';
+
 const CLAN_URL =
   'https://link.clashroyale.com/invite/clan/es?tag=G8RUCYP2&token=pnpn4nxp&platform=android';
 
@@ -74,68 +66,13 @@ const sendClanInvitationAudioChannel = async (
   member: GuildMember | null,
 ): Promise<void> => {
   const isTargetUser = Boolean(member?.id && targetUserIds.includes(member?.id));
-  const guild = member?.guild;
-  let channel: VoiceBasedChannel | null | undefined = member?.voice.channel;
-  const guildDB: IGuildData | null = guild?.id ? await client.guildData.showGuild(guild.id) : null;
-  const defaultChannelId: string | null | undefined = guildDB?.defaultSpamChannelID;
-  const textChannel: TextChannel | null | undefined = defaultChannelId
-    ? (guild?.channels.cache.get(defaultChannelId) as TextChannel)
-    : null;
-  if (isTargetUser && channel?.isVoiceBased()) {
-    const player: Player = useMainPlayer();
-    const audioFile: string = join(process.cwd(), '/assets/voice/audio_fcV1.mp3');
-    try {
-      const resource: AudioResource = createAudioResource(audioFile, {
-        metadata: { title: 'M-19 Clan Invitation' },
-      });
-      if (!player.nodes.has(channel.guild.id)) {
-        const { track } = await player.play(channel, resource, {
-          nodeOptions: {
-            metadata: {
-              channel: textChannel,
-              queueMessage: null,
-              currentTrack: undefined,
-              queueTitles: [],
-              message: {
-                guild,
-                translate: (
-                  text: keyof TranslationsType,
-                  guildDBLang = 'en',
-                ): TranslationElement<string> => {
-                  const languages: Record<string, TranslationsType> = { en, es };
-                  if (!text || !languages[guildDBLang] || !languages[guildDBLang][text]) {
-                    return {} as TranslationElement<PlayerKeys>;
-                  }
-                  const translation = languages[guildDBLang][text];
-                  if (typeof translation === 'object') {
-                    return translation as TranslationElement<PlayerKeys>;
-                  }
-                  return {} as TranslationElement<PlayerKeys>;
-                },
-              } as unknown as Message,
-            },
-            volume: 100,
-            repeatMode: QueueRepeatMode.OFF,
-            noEmitInsert: true,
-            leaveOnStop: false,
-            leaveOnEmpty: true,
-            leaveOnEmptyCooldown: 30000,
-            leaveOnEnd: true,
-            leaveOnEndCooldown: 30000,
-            pauseOnEmpty: true,
-            preferBridgedMetadata: true,
-            ...audioEffectOptions(guildDB?.audioEffects),
-          },
-          requestedBy: member?.user,
-          connectionOptions: {
-            deaf: true,
-          },
-        });
-        if (track.hasResource) {
-          track.setResource(null);
-        }
-      }
-    } catch {}
+  if (isTargetUser) {
+    await playVoiceClip(
+      client,
+      member,
+      'assets/voice/clan-invitation/audio_fcV1.mp3',
+      'M-19 Clan Invitation',
+    );
   }
 };
 

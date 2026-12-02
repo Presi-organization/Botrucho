@@ -15,6 +15,7 @@ const compile = (path) =>
 const handlerCode = compile('src/events/discord/voiceStateHandlers/voice-activity-log.handler.ts');
 const dispatcherCode = compile('src/events/discord/voiceStateUpdate.ts');
 const HANDLER = '@/events/discord/voiceStateHandlers/voice-activity-log.handler';
+const TRAIN_HANDLER = '@/events/discord/voiceStateHandlers/train-reminder.handler';
 
 const state = (id, name = 'Lounge', changes = {}) => ({
   channel: id ? { id, name } : null,
@@ -34,13 +35,14 @@ async function getLogs(oldState, newState) {
   return logs;
 }
 
-function runDispatcher(logVoiceActivity) {
+function runDispatcher(logVoiceActivity, handleTrainReminder = async () => {}) {
   const errors = [];
   const exports = {};
   runInNewContext(dispatcherCode, {
     exports,
     require: (name) => {
       if (name === HANDLER) return { logVoiceActivity };
+      if (name === TRAIN_HANDLER) return { handleTrainReminder };
       if (name === '@/utils') return { logger: { error: (...args) => errors.push(args) } };
       return require(name);
     },
@@ -95,4 +97,23 @@ test('execute logs and swallows handler errors', async () => {
   await exports.execute({}, 'old', 'new');
   assert.equal(errors.length, 1);
   assert.equal(errors[0][0], 'Error logging voice activity: ');
+});
+
+test('execute calls the train reminder handler and swallows its errors', async () => {
+  const calls = [];
+  const ok = runDispatcher(
+    () => {},
+    async (...args) => calls.push(args),
+  );
+  await ok.exports.execute('client', 'old', 'new');
+  assert.deepEqual(calls, [['client', 'old', 'new']]);
+
+  const failing = runDispatcher(
+    () => {},
+    async () => {
+      throw new Error('boom');
+    },
+  );
+  await failing.exports.execute({}, 'old', 'new');
+  assert.equal(failing.errors[0][0], 'Error handling train reminder: ');
 });
