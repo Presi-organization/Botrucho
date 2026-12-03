@@ -15,6 +15,7 @@ import {
   underline,
 } from 'discord.js';
 
+import { STATUS_EMOJI } from '@/config/emojis';
 import { ICronData, IGuildData } from '@/mongodb';
 import {
   AutoCompleteInteractionWithClient,
@@ -27,7 +28,7 @@ import { Error, Success } from '@/utils';
 
 const formatCronLabel = (cron: ICronData): string => {
   const name = cron.cronName.replace(/([A-Z])/g, ' $1').replace(/^./, (str) => str.toUpperCase());
-  return `${cron.isActive ? '🟢' : '🔴'} ${name} │ ${cron.cronExpression} │`;
+  return `${cron.isActive ? STATUS_EMOJI.on : STATUS_EMOJI.off} ${name} │ ${cron.cronExpression} │`;
 };
 
 export default class CronsCommand extends ICommand {
@@ -175,7 +176,7 @@ export default class CronsCommand extends ICommand {
     const embed: EmbedBuilder = Success({
       title: CRON_JOBS,
       fields: cronJobs.map((cronJob: ICronData) => ({
-        name: `${cronJob.isActive ? '🟢' : '🔴'} ${underline(cronJob.cronName)} ${inlineCode(cronJob.cronExpression)}`,
+        name: `${cronJob.isActive ? STATUS_EMOJI.on : STATUS_EMOJI.off} ${underline(cronJob.cronName)} ${inlineCode(cronJob.cronExpression)}`,
         value: this._formatCronJobDetails(cronJob, translations),
         inline: false,
       })),

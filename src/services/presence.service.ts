@@ -1,5 +1,6 @@
 import { ActivityType } from 'discord.js';
 
+import { PRESENCE_EMOJI } from '@/config/emojis';
 import type { Botrucho } from '@/mongodb';
 import { PresenceSource } from '@/runtime/presence';
 import {
@@ -34,7 +35,7 @@ export const buildPresenceSources = (client: Botrucho): PresenceSource[] => {
       );
       return {
         type: ActivityType.Custom,
-        content: `🏠 Cuidando ${plural(servers, 'servidor')}`,
+        content: `${PRESENCE_EMOJI.servers} Cuidando ${plural(servers, 'servidor')}`,
         durationMs: LONG_MS,
       };
     },
@@ -43,7 +44,7 @@ export const buildPresenceSources = (client: Botrucho): PresenceSource[] => {
       if (!playing) return null;
       return {
         type: ActivityType.Custom,
-        content: `🎵 Sonando música en ${plural(playing, 'servidor')}`,
+        content: `${PRESENCE_EMOJI.music} Sonando música en ${plural(playing, 'servidor')}`,
         durationMs: LONG_MS,
       };
     },
@@ -53,7 +54,7 @@ export const buildPresenceSources = (client: Botrucho): PresenceSource[] => {
       const questions = requests === 1 ? '1 pregunta' : `${requests} preguntas`;
       return {
         type: ActivityType.Custom,
-        content: `🤖 Hoy he respondido ${questions}`,
+        content: `${PRESENCE_EMOJI.ai} Hoy he respondido ${questions}`,
         durationMs: LONG_MS,
       };
     },

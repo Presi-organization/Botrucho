@@ -1,6 +1,7 @@
 import { EmbedBuilder, Message } from 'discord.js';
 
 import config from '@/config';
+import { WAIT_REACTION } from '@/config/emojis';
 import { Botrucho } from '@/mongodb';
 import { AiRefusal } from '@/runtime/ai-limits';
 import { redactSlurs } from '@/runtime/ai-output-filter';
@@ -65,7 +66,7 @@ export async function handleAiMention(client: Botrucho, message: Message): Promi
   if (!permit.ok) {
     const key = LIMIT_KEYS[permit.reason];
     if (key) await reply(Warning({ description: translations[key] }));
-    else await message.react('⏳');
+    else await message.react(WAIT_REACTION);
     return true;
   }
 

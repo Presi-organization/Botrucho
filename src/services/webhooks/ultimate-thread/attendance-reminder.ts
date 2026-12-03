@@ -1,5 +1,6 @@
 import { GuildMember, Role, TextChannel, TextThreadChannel } from 'discord.js';
 
+import { STATUS_EMOJI } from '@/config/emojis';
 import { Botrucho, IAttendee } from '@/mongodb';
 import {
   ATTENDANCE_CHANNEL_ID,
@@ -34,7 +35,7 @@ export const sendReminderToConfirmAttendance = async (client: Botrucho) => {
       const userMentions = usersNotInAttendees.map((userId) => `<@${userId}>`).join(', ');
 
       const reminderEmbed = Warning({
-        title: '⚠️ Recordatorio de Asistencia',
+        title: `${STATUS_EMOJI.warning} Recordatorio de Asistencia`,
         description: `Por favor confirma tu asistencia para el evento del ${getTomorrowsDay()}`,
         fields: [
           {

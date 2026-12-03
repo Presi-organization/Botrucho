@@ -8,6 +8,7 @@ import {
 } from 'discord.js';
 
 import config from '@/config';
+import { STATUS_EMOJI } from '@/config/emojis';
 import type { Botrucho } from '@/mongodb';
 import { Info } from '@/utils';
 
@@ -33,7 +34,7 @@ export const buildAiSettingsPanel = async (
   const { limits } = settings;
 
   const embed = Info({
-    title: `Botrucho AI — ${enabled ? '🟢 enabled here' : '🔴 disabled here'}`,
+    title: `Botrucho AI — ${enabled ? `${STATUS_EMOJI.on} enabled here` : `${STATUS_EMOJI.off} disabled here`}`,
     fields: [
       {
         name: 'Model',

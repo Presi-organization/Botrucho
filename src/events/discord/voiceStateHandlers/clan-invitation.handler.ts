@@ -9,6 +9,7 @@ import {
   VoiceState,
 } from 'discord.js';
 
+import { CLAN_EMOJI_URL, CLAN_INVITE_EMOJI, HOG_BUTT_EMOJI } from '@/config/emojis';
 import { playVoiceClip } from '@/events/discord/voiceStateHandlers/voice-clip';
 import { Botrucho } from '@/mongodb';
 import { deleteMessagesFromChannel, Info, logger } from '@/utils';
@@ -26,24 +27,22 @@ const sendClanInvitationDM = async (
   const canSendDM = Boolean(member?.user?.dmChannel || member?.user?.createDM);
   if (isTargetUser && canSendDM) {
     try {
-      const JIJIJIJA = '1411006816695095366';
       const embed: EmbedBuilder = Info({
         author: {
           name: 'M-19 Clan',
-          iconURL: `https://cdn.discordapp.com/emojis/${JIJIJIJA}`,
+          iconURL: CLAN_EMOJI_URL,
           url: CLAN_URL,
         },
         title: `${italic(member?.displayName ?? 'Oe')} ${bold('¡Te necesitamos en el clan!')}`,
-        description: `No es una amenaza, es una invitación 🐭\n\n${hyperlink(`👉🏻 ${bold(underline('¡Click aquí!'))}`, `${CLAN_URL} 'M-19 Clan'`)}`,
+        description: `No es una amenaza, es una invitación ${CLAN_INVITE_EMOJI.mouse}\n\n${hyperlink(`${CLAN_INVITE_EMOJI.point} ${bold(underline('¡Click aquí!'))}`, `${CLAN_URL} 'M-19 Clan'`)}`,
         fields: [
           {
             name: '¿Por qué unirme?',
-            value:
-              '• Participa en guerras de clanes y torneos\n• Comparte estrategias y tu existencia miserable\n• Te damos razones para vivir un día más\n• Aquí tu adicción es vista como dedicación <a:HogButt:1411016698131124357>',
+            value: `• Participa en guerras de clanes y torneos\n• Comparte estrategias y tu existencia miserable\n• Te damos razones para vivir un día más\n• Aquí tu adicción es vista como dedicación ${HOG_BUTT_EMOJI.markdown}`,
           },
         ],
         thumbnail: {
-          url: `https://cdn.discordapp.com/emojis/${JIJIJIJA}`,
+          url: CLAN_EMOJI_URL,
         },
         footer: {
           text: client.user?.username ?? 'Bot',

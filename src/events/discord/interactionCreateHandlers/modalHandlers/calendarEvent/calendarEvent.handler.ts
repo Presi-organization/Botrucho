@@ -1,5 +1,6 @@
 import { BaseInteraction, InteractionCallbackResponse, Message } from 'discord.js';
 
+import { EVENT_ACCEPT_REACTION, EVENT_DECLINE_REACTION } from '@/config/emojis';
 import { IIntCreateHandler } from '@/events/discord/interactionCreateHandlers';
 import { Botrucho, IGuildData } from '@/mongodb';
 import { EventKeys, TranslationElement } from '@/types';
@@ -57,8 +58,8 @@ export class CalendarEventHandler implements IIntCreateHandler {
       .then(async (interactionCB: InteractionCallbackResponse) => {
         if (interactionCB.resource?.message) {
           const message: Message<boolean> = interactionCB.resource.message;
-          await message.react('👽');
-          await message.react('🙅🏻');
+          await message.react(EVENT_ACCEPT_REACTION);
+          await message.react(EVENT_DECLINE_REACTION);
           await interaction.guild?.addEventDB(
             this.client.eventData,
             message.id,

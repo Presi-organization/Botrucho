@@ -9,6 +9,12 @@ import {
   WebhookClient,
 } from 'discord.js';
 
+import {
+  ATTENDANCE_NO_EMOJI,
+  ATTENDANCE_YES_EMOJI,
+  FRISBEE_EMOJI,
+  WEEWOO_EMOJI,
+} from '@/config/emojis';
 import { EventAlreadyExistsError } from '@/errors';
 import {
   AttendanceDataController,
@@ -39,10 +45,10 @@ const sendAMessageAndThread = async (
     const webhookTitle =
       typeof title === 'string' && title.length > 0
         ? title.replace('${date}', getTomorrowsDay())
-        : `<@&${FRISBEE_ROLE_ID}>\n<a:WEEWOO:1329263115530928208> Asistencia ${getTomorrowsDay()} <a:frisbeeT:1309633549967556619> <a:WEEWOO:1329263115530928208>`;
+        : `<@&${FRISBEE_ROLE_ID}>\n${WEEWOO_EMOJI.markdown} Asistencia ${getTomorrowsDay()} ${FRISBEE_EMOJI.markdown} ${WEEWOO_EMOJI.markdown}`;
     const emojis: string[] = [
-      (ultimateData?.metadata?.emojiYes as string) || '<:pepe_si:1332572265677586572>',
-      (ultimateData?.metadata?.emojiNo as string) || '<:pepe_no:1332572291317502014>',
+      (ultimateData?.metadata?.emojiYes as string) || ATTENDANCE_YES_EMOJI.markdown,
+      (ultimateData?.metadata?.emojiNo as string) || ATTENDANCE_NO_EMOJI.markdown,
     ];
 
     const message: APIMessage = await sendMessageWithWebhook(webhook, webhookTitle);

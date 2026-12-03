@@ -1,5 +1,6 @@
 import { EmbedBuilder, Guild, MessageReaction, User } from 'discord.js';
 
+import { EVENT_ACCEPT_REACTION } from '@/config/emojis';
 import { ReactionHandlerInterface } from '@/events/discord/reactionHandlers';
 import { Botrucho, IEventData } from '@/mongodb';
 import { EventKeys, TranslationElement } from '@/types';
@@ -17,7 +18,7 @@ export class EventHandler implements ReactionHandlerInterface {
   }
 
   handle = async () => {
-    if (this.reaction.emoji.name === '👽') {
+    if (this.reaction.emoji.name === EVENT_ACCEPT_REACTION) {
       const guild: Guild | null = this.reaction.message.guild;
       if (!guild) return;
       const eventInfo: IEventData | null = await guild.fetchEventDB(
