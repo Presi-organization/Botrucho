@@ -9,7 +9,7 @@ import { deleteMessagesFromChannel, Info, logger } from '@/utils';
 
 const TARGET_USER_ID = '219637158162464768';
 const CLIPS_DIR = 'assets/voice/train-reminder';
-const COOLDOWN_MS = 5 * 60_000;
+const COOLDOWN_MS = 15 * 60_000;
 const DM_CLEANUP_MS = 180_000;
 
 let lastPlayedAt = 0;

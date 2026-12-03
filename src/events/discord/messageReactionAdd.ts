@@ -3,6 +3,7 @@ import { MessageReaction, User } from 'discord.js';
 import {
   AttendanceReactionHandler,
   EventHandler,
+  FootballRefreshHandler,
   ReactionHandlerInterface,
 } from '@/events/discord/reactionHandlers';
 import { Botrucho } from '@/mongodb';
@@ -17,6 +18,7 @@ export const execute = async (client: Botrucho, reaction: MessageReaction, user:
   const handlers: ReactionHandlerInterface[] = [
     new EventHandler(client, reaction, user),
     new AttendanceReactionHandler(client),
+    new FootballRefreshHandler(client),
   ];
 
   for (const handler of handlers) {

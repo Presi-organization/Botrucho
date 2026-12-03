@@ -9,9 +9,12 @@ const cache = new Map<string, { at: number; matches: FootballMatch[] }>();
 
 const compact = (dateKey: string): string => dateKey.replaceAll('-', '');
 
-const fetchDay = async (dateKey: string): Promise<FootballMatch[] | undefined> => {
+const fetchDay = async (
+  dateKey: string,
+  maxAgeMs?: number,
+): Promise<FootballMatch[] | undefined> => {
   const cached = cache.get(dateKey);
-  if (cached && Date.now() - cached.at < CACHE_TTL_MS) return cached.matches;
+  if (cached && Date.now() - cached.at < (maxAgeMs ?? CACHE_TTL_MS)) return cached.matches;
 
   try {
     const response = await fetch(`${ESPN_SCOREBOARD_URI}?dates=${compact(dateKey)}&limit=500`, {
@@ -26,20 +29,24 @@ const fetchDay = async (dateKey: string): Promise<FootballMatch[] | undefined> =
     logger.error(
       `Error fetching ESPN scoreboard for ${dateKey}: ${error instanceof Error ? error.message : 'unknown error'}`,
     );
-    return cached?.matches;
+    return maxAgeMs === undefined ? cached?.matches : undefined;
   }
 };
 
 /**
  * ESPN buckets events by its own day boundary, which does not line up with Bogota's, so the
  * requested day and the next one are both fetched and the caller filters by Bogota date.
+ *
+ * With maxAgeMs the caller needs fresh data, so a failure on either day returns nothing.
  */
 export const getEspnMatches = async (
   dateKey: string,
   nextDateKey: string,
+  maxAgeMs?: number,
 ): Promise<FootballMatch[] | undefined> => {
-  const days = await Promise.all([fetchDay(dateKey), fetchDay(nextDateKey)]);
-  if (days.every((day) => day === undefined)) return undefined;
+  const days = await Promise.all([dateKey, nextDateKey].map((day) => fetchDay(day, maxAgeMs)));
+  const failed = days.filter((day) => day === undefined).length;
+  if (failed === days.length || (failed && maxAgeMs !== undefined)) return undefined;
   const seen = new Set<string>();
   return days
     .flatMap((day) => day ?? [])

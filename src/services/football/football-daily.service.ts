@@ -1,6 +1,8 @@
+import { REFRESH_EMOJI } from '@/config/emojis';
 import type { Botrucho } from '@/mongodb';
-import { addDays, bogotaDate, formatLongDate } from '@/services/football/date.util';
-import { buildFootballPages, filterByDate } from '@/services/football/football-embed';
+import { addDays, bogotaDate } from '@/services/football/date.util';
+import { filterByDate } from '@/services/football/football-embed';
+import { buildDailyPages } from '@/services/football/football-post';
 import { getEspnMatches } from '@/services/REST';
 import type { FootballKeys, TranslationElement } from '@/types';
 import { Info, logger } from '@/utils';
@@ -34,14 +36,12 @@ export const postDailyFootball = async (client: Botrucho): Promise<void> => {
       const texts = (await client.guilds.cache
         .get(serverID)
         ?.translate('FOOTBALL', client.guildData)) as TranslationElement<FootballKeys>;
-      const pages = buildFootballPages({
-        title: texts.TITLE_TODAY.replace('${date}', formatLongDate(dateKey, texts.LOCALE)),
-        matches: todayMatches,
-        maxPages: 1,
-        moreHint: texts.HINT_COMMAND,
-        texts,
-      });
-      for (const page of pages) await channel.send({ embeds: [Info(page)] });
+      for (const page of buildDailyPages(dateKey, todayMatches, texts)) {
+        const message = await channel.send({ embeds: [Info(page)] });
+        await message
+          .react(REFRESH_EMOJI.markdown)
+          .catch((error: unknown) => logger.error('Could not add the refresh reaction', error));
+      }
       await client.guildData.setFootballLastPostDate(serverID, dateKey);
     } catch (error: unknown) {
       const code = (error as { code?: number }).code;

@@ -164,8 +164,10 @@ function dailyFixture({ matches, guilds, channelFor }) {
       Info: (data) => ({ ...data, info: true }),
       logger: { log() {}, warn() {}, error: (...args) => errors.push(args) },
     },
+    '@/config/emojis': require('@/config/emojis'),
     '@/services/football/date.util': require('@/services/football/date.util'),
     '@/services/football/football-embed': require('@/services/football/football-embed'),
+    '@/services/football/football-post': require('@/services/football/football-post'),
   };
   const { code } = transformSync(
     fs.readFileSync('src/services/football/football-daily.service.ts', 'utf8'),
@@ -211,7 +213,10 @@ function dailyFixture({ matches, guilds, channelFor }) {
 
 const sendable = (posted, id) => ({
   isSendable: () => true,
-  send: async (payload) => posted.push([id, payload]),
+  send: async (payload) => {
+    posted.push([id, payload]);
+    return { react: async (emoji) => posted.at(-1).push(emoji) };
+  },
 });
 
 test('daily post goes only to configured guilds on this client', async () => {
@@ -232,6 +237,7 @@ test('daily post goes only to configured guilds on this client', async () => {
     ['c1'],
   );
   assert.equal(posted[0][1].embeds[0].info, true);
+  assert.equal(posted[0][2], '<a:f5:1578101682863349791>');
 });
 
 test('daily post is skipped when there are no matches today or ESPN failed', async () => {
