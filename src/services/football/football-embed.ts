@@ -1,6 +1,12 @@
 import { footballCompetitions } from '@/config/football-competitions';
 import { bogotaDate, bogotaTime } from '@/services/football/date.util';
-import type { FootballKeys, FootballMatch, FootballPage, TranslationElement } from '@/types';
+import type {
+  FootballKeys,
+  FootballMatch,
+  FootballPage,
+  TeamShields,
+  TranslationElement,
+} from '@/types';
 
 const MAX_DESCRIPTION = 3800;
 
@@ -9,15 +15,23 @@ export const filterByDate = (matches: FootballMatch[], dateKey: string): Footbal
 
 const winner = (name: string, won: boolean): string => (won ? `**${name}**` : name);
 
-const matchLine = (match: FootballMatch, texts: TranslationElement<FootballKeys>): string => {
-  const { home, away, homeScore, awayScore } = match;
+const matchLine = (
+  match: FootballMatch,
+  texts: TranslationElement<FootballKeys>,
+  shields?: TeamShields,
+): string => {
+  const { homeScore, awayScore } = match;
+  const homeShield = match.homeId && shields?.get(match.homeId);
+  const awayShield = match.awayId && shields?.get(match.awayId);
+  const withHome = (name: string): string => (homeShield ? `${homeShield} ${name}` : name);
+  const withAway = (name: string): string => (awayShield ? `${name} ${awayShield}` : name);
   if (match.state === 'pre' || homeScore === undefined || awayScore === undefined) {
-    return `\`${bogotaTime(match.kickoff)}\` ${home} vs ${away}`;
+    return `\`${bogotaTime(match.kickoff)}\` ${withHome(match.home)} vs ${withAway(match.away)}`;
   }
   const tag = match.state === 'in' ? texts.LIVE : texts.FINISHED;
   const finished = match.state === 'post';
-  const homeName = winner(home, finished && homeScore > awayScore);
-  const awayName = winner(away, finished && awayScore > homeScore);
+  const homeName = withHome(winner(match.home, finished && homeScore > awayScore));
+  const awayName = withAway(winner(match.away, finished && awayScore > homeScore));
   return `\`${tag}\` ${homeName} ${homeScore} - ${awayScore} ${awayName}`;
 };
 
@@ -31,6 +45,7 @@ export const buildFootballPages = ({
   maxPages = Infinity,
   moreHint = '',
   texts,
+  shields,
 }: {
   title: string;
   matches: FootballMatch[];
@@ -38,6 +53,7 @@ export const buildFootballPages = ({
   maxPages?: number;
   moreHint?: string;
   texts: TranslationElement<FootballKeys>;
+  shields?: TeamShields;
 }): FootballPage[] => {
   const pages: { description: string; count: number }[] = [];
   let current = '';
@@ -65,7 +81,7 @@ export const buildFootballPages = ({
     append(current ? `\n${header}` : header);
 
     for (const match of group) {
-      const line = matchLine(match, texts);
+      const line = matchLine(match, texts, shields);
       if (current.length + line.length + 1 > MAX_DESCRIPTION) {
         flush();
         append(`${header} (${texts.CONT})`);

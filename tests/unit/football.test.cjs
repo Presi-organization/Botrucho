@@ -168,6 +168,7 @@ function dailyFixture({ matches, guilds, channelFor }) {
     '@/services/football/date.util': require('@/services/football/date.util'),
     '@/services/football/football-embed': require('@/services/football/football-embed'),
     '@/services/football/football-post': require('@/services/football/football-post'),
+    '@/services/football/team-shields': { getTeamShields: async () => new Map() },
   };
   const { code } = transformSync(
     fs.readFileSync('src/services/football/football-daily.service.ts', 'utf8'),

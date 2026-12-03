@@ -4,6 +4,7 @@ import type { Botrucho } from '@/mongodb';
 import { addDays, bogotaDate } from '@/services/football/date.util';
 import { filterByDate } from '@/services/football/football-embed';
 import { buildDailyPages } from '@/services/football/football-post';
+import { getTeamShields } from '@/services/football/team-shields';
 import { getEspnMatches } from '@/services/REST';
 import type { FootballKeys, TranslationElement } from '@/types';
 import { Info } from '@/utils';
@@ -24,7 +25,9 @@ export const refreshFootballPost = async (client: Botrucho, message: Message): P
       'FOOTBALL',
       client.guildData,
     )) as TranslationElement<FootballKeys>;
-    const [page] = buildDailyPages(dateKey, filterByDate(matches, dateKey), texts);
+    const dayMatches = filterByDate(matches, dateKey);
+    const shields = await getTeamShields(client, dayMatches);
+    const [page] = buildDailyPages(dateKey, dayMatches, texts, shields);
     const shown = message.embeds[0];
     if (!page || (shown?.title === page.title && shown?.description === page.description)) return;
 

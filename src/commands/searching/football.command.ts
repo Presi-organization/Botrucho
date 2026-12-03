@@ -6,7 +6,7 @@ import {
 } from 'discord.js';
 
 import { footballCompetitions } from '@/config/football-competitions';
-import { IGuildData } from '@/mongodb';
+import { Botrucho, IGuildData } from '@/mongodb';
 import {
   addDays,
   bogotaDate,
@@ -14,6 +14,7 @@ import {
   filterByDate,
   formatLongDate,
   getEspnMatches,
+  getTeamShields,
   isDateKey,
 } from '@/services';
 import {
@@ -78,15 +79,18 @@ export default class FootballCommand extends ICommand {
       return;
     }
 
+    const shown = filterByDate(matches, dateKey).filter(
+      (match) =>
+        (!competitionKey || match.competitionKey === competitionKey) &&
+        (!finished || match.state === 'post'),
+    );
     const pages: FootballPage[] = buildFootballPages({
+      shields: await getTeamShields(interaction.client as Botrucho, shown),
       title: (finished ? texts.TITLE_RESULTS : texts.TITLE_MATCHES).replace(
         '${date}',
         formatLongDate(dateKey, texts.LOCALE),
       ),
-      matches: filterByDate(matches, dateKey).filter(
-        (match) => !finished || match.state === 'post',
-      ),
-      competitionKeys: competitionKey ? [competitionKey] : undefined,
+      matches: shown,
       maxPages: MAX_PAGES,
       moreHint: competitionKey ? '' : texts.HINT_FILTER,
       texts,

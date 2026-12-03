@@ -3,10 +3,22 @@ import type { FootballCompetition } from '@/types';
 
 // espnId is the numeric league id found in an event uid ("s:600~l:775~e:...").
 export const footballCompetitions: FootballCompetition[] = [
-  { key: 'champions', espnId: '775', name: 'Champions League', emoji: COMPETITION_EMOJI.trophy },
+  {
+    key: 'champions',
+    espnId: '775',
+    name: 'Champions League',
+    emoji: COMPETITION_EMOJI.trophy,
+    shields: true,
+  },
   { key: 'europaleague', espnId: '776', name: 'Europa League', emoji: COMPETITION_EMOJI.trophy },
-  { key: 'premier', espnId: '700', name: 'Premier League', emoji: COMPETITION_EMOJI.england },
-  { key: 'laliga', espnId: '740', name: 'La Liga', emoji: COMPETITION_EMOJI.spain },
+  {
+    key: 'premier',
+    espnId: '700',
+    name: 'Premier League',
+    emoji: COMPETITION_EMOJI.england,
+    shields: true,
+  },
+  { key: 'laliga', espnId: '740', name: 'La Liga', emoji: COMPETITION_EMOJI.spain, shields: true },
   { key: 'seriea', espnId: '730', name: 'Serie A', emoji: COMPETITION_EMOJI.italy },
   { key: 'bundesliga', espnId: '720', name: 'Bundesliga', emoji: COMPETITION_EMOJI.germany },
   { key: 'ligue1', espnId: '710', name: 'Ligue 1', emoji: COMPETITION_EMOJI.france },

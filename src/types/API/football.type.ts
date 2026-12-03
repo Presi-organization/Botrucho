@@ -3,6 +3,7 @@ export interface FootballCompetition {
   espnId: string;
   name: string;
   emoji: string;
+  shields?: boolean;
 }
 
 export type FootballMatchState = 'pre' | 'in' | 'post';
@@ -15,7 +16,13 @@ export interface FootballMatch {
   state: FootballMatchState;
   homeScore?: number;
   awayScore?: number;
+  homeId?: string;
+  awayId?: string;
+  homeLogo?: string;
+  awayLogo?: string;
 }
+
+export type TeamShields = Map<string, string>;
 
 export interface FootballPage {
   title: string;

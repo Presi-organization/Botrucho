@@ -3,6 +3,7 @@ import type { Botrucho } from '@/mongodb';
 import { addDays, bogotaDate } from '@/services/football/date.util';
 import { filterByDate } from '@/services/football/football-embed';
 import { buildDailyPages } from '@/services/football/football-post';
+import { getTeamShields } from '@/services/football/team-shields';
 import { getEspnMatches } from '@/services/REST';
 import type { FootballKeys, TranslationElement } from '@/types';
 import { Info, logger } from '@/utils';
@@ -25,6 +26,8 @@ export const postDailyFootball = async (client: Botrucho): Promise<void> => {
     return;
   }
 
+  const shields = await getTeamShields(client, todayMatches);
+
   for (const { serverID, footballChannelID } of pending) {
     try {
       const channel = await client.channels.fetch(footballChannelID as string);
@@ -36,7 +39,7 @@ export const postDailyFootball = async (client: Botrucho): Promise<void> => {
       const texts = (await client.guilds.cache
         .get(serverID)
         ?.translate('FOOTBALL', client.guildData)) as TranslationElement<FootballKeys>;
-      for (const page of buildDailyPages(dateKey, todayMatches, texts)) {
+      for (const page of buildDailyPages(dateKey, todayMatches, texts, shields)) {
         const message = await channel.send({ embeds: [Info(page)] });
         await message
           .react(REFRESH_EMOJI.markdown)

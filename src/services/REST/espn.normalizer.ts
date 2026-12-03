@@ -4,7 +4,7 @@ import type { FootballMatch, FootballMatchState } from '@/types';
 interface EspnCompetitor {
   homeAway?: string;
   score?: string;
-  team?: { displayName?: string; name?: string };
+  team?: { id?: string; logo?: string; displayName?: string; name?: string };
 }
 
 export interface EspnEvent {
@@ -41,6 +41,10 @@ const normalizeEvent = (event: EspnEvent | null | undefined): FootballMatch | un
     competitionKey: competition.key,
     home: homeName,
     away: awayName,
+    homeId: home?.team?.id,
+    awayId: away?.team?.id,
+    homeLogo: home?.team?.logo,
+    awayLogo: away?.team?.logo,
     kickoff,
     state,
     homeScore: state === 'pre' ? undefined : toScore(home?.score),

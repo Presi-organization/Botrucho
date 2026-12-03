@@ -52,6 +52,7 @@ function refreshFixture(fetch) {
     '@/services/football/date.util': require('@/services/football/date.util'),
     '@/services/football/football-embed': require('@/services/football/football-embed'),
     '@/services/football/football-post': require('@/services/football/football-post'),
+    '@/services/football/team-shields': { getTeamShields: async () => new Map() },
   });
   const [shown] = buildDailyPages('2026-11-14', matchesFor('A'), texts);
   const message = {
