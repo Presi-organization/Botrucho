@@ -58,10 +58,23 @@ function load() {
   return { getTeamShields: exports.getTeamShields, client, created, errors };
 }
 
-test('only Champions, Premier and La Liga have shields', () => {
+test('these competitions have shields', () => {
   assert.deepEqual(
     footballCompetitions.filter((c) => c.shields).map((c) => c.key),
-    ['champions', 'premier', 'laliga'],
+    [
+      'champions',
+      'premier',
+      'laliga',
+      'betplay',
+      'libertadores',
+      'sudamericana',
+      'uefanations',
+      'copaamerica',
+      'euro',
+      'euroq',
+      'conmebolq',
+      'friendly',
+    ],
   );
 });
 
@@ -81,7 +94,7 @@ test('uploads only the missing shields, small and named by team id', async () =>
 
 test('other competitions get no shields and upload nothing', async () => {
   const f = load();
-  const shields = await f.getTeamShields(f.client(), [match('betplay')]);
+  const shields = await f.getTeamShields(f.client(), [match('seriea')]);
   assert.equal(shields.size, 0);
   assert.equal(f.created.length, 0);
 });
