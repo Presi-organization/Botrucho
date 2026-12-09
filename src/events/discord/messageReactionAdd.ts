@@ -9,9 +9,14 @@ import {
 } from '@/events/discord/reactionHandlers';
 import { Botrucho } from '@/mongodb';
 
-export const execute = async (client: Botrucho, reaction: MessageReaction, user: User) => {
-  if (reaction.message.partial) await reaction.message.fetch();
-  if (reaction.partial) await reaction.fetch();
+export const execute = async (client: Botrucho, received: MessageReaction, user: User) => {
+  let reaction = received;
+  if (reaction.message.partial || reaction.partial) {
+    const message = await reaction.message.fetch();
+    // The received reaction never learns the bot reacted too, the fetched one does
+    reaction =
+      message.reactions.cache.get(reaction.emoji.id ?? reaction.emoji.name ?? '') ?? reaction;
+  }
 
   if (user.bot) return;
   if (!reaction.message.guild) return;
