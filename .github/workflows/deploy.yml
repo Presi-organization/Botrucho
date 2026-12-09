@@ -30,6 +30,9 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends rsync openssh-client curl python3 make g++ pkg-config libatomic1 libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev librsvg2-dev
       - name: Test and build in GitHub, not on the VM
+        env:
+          # youtube-dl-exec downloads from the GitHub API on install; anonymous calls get rate limited
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           npm ci
