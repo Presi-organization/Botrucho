@@ -1,6 +1,7 @@
 import { MessageReaction, User } from 'discord.js';
 
 import {
+  AiRetryHandler,
   AttendanceReactionHandler,
   EventHandler,
   FootballRefreshHandler,
@@ -19,6 +20,7 @@ export const execute = async (client: Botrucho, reaction: MessageReaction, user:
     new EventHandler(client, reaction, user),
     new AttendanceReactionHandler(client),
     new FootballRefreshHandler(client),
+    new AiRetryHandler(client),
   ];
 
   for (const handler of handlers) {

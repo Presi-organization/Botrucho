@@ -64,7 +64,7 @@ docker compose up -d --force-recreate
 
 ### AI mentions (Gemini)
 
-Mentioning the bot (`@Botrucho ¿qué jugamos hoy?`) in a server with AI enabled sends the text to Gemini on Vertex AI and replies with an embed. Only direct mentions trigger it; `@everyone`, role mentions and reply pings are ignored, and replies never ping anyone. No privileged Message Content intent is needed for messages that mention the bot.
+Mentioning the bot (`@Botrucho ¿qué jugamos hoy?`) in a server with AI enabled sends the text to Gemini on Vertex AI and replies with an embed. Only direct mentions trigger it; `@everyone`, role mentions and reply pings are ignored, and replies never ping anyone. A mention sent during the cooldown, or while the author's previous one is still being answered, gets a ⏳; its author can click it to send the same request again. No privileged Message Content intent is needed for messages that mention the bot.
 
 The only environment variable is the secret `VERTEX_API_KEY` (`npx dotenvx set VERTEX_API_KEY "key" -f .env.production`): a Google Cloud API key bound to a service account with the **Vertex AI User** role, in a project with billing enabled. Usage is billed postpaid to that project. Everything else is managed from Discord with `/ai settings`, stored in MongoDB, and picked up by every shard within 30 seconds:
 
