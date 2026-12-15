@@ -240,8 +240,8 @@
     "UNAUTHORIZED": ":lock: | This bot is private and only works in authorized servers, so I'm leaving your server"
   },
   "TRAIN_REMINDER": {
-    "TITLE": "🦵 Alerta de rodilla desperdiciada",
-    "MESSAGE": "Presi, andá a entrenar.\nLe operaron la rodilla pa' que corra, no pa' que se siente.",
+    "TITLE": "🧱 La pared se movió más",
+    "MESSAGE": "Presi, te lo pedí bien, te lo pedí con cariño, te lo pedí cuarenta veces.\nHasta la pared tiene más iniciativa que vos, Perrita.",
     "FOOTER": "se autodestruye en 3 min"
   },
   "PLAYER": {
