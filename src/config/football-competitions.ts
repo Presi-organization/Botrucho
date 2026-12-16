@@ -19,6 +19,7 @@ export const footballCompetitions: FootballCompetition[] = [
     shields: true,
   },
   { key: 'laliga', espnId: '740', name: 'La Liga', emoji: COMPETITION_EMOJI.spain, shields: true },
+  { key: 'copadelrey', espnId: '3951', name: 'Copa del Rey', emoji: COMPETITION_EMOJI.spain },
   { key: 'seriea', espnId: '730', name: 'Serie A', emoji: COMPETITION_EMOJI.italy },
   { key: 'bundesliga', espnId: '720', name: 'Bundesliga', emoji: COMPETITION_EMOJI.germany },
   { key: 'ligue1', espnId: '710', name: 'Ligue 1', emoji: COMPETITION_EMOJI.france },
